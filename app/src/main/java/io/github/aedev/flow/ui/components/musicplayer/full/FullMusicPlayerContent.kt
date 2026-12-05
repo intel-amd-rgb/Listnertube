@@ -28,13 +28,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import io.github.aedev.flow.data.local.ImmersiveArtworkLook
 import io.github.aedev.flow.data.local.MusicCoverTap
 import io.github.aedev.flow.data.local.MusicPlayerBackgroundStyle
 import io.github.aedev.flow.data.local.PlayerRowButton
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.player.EnhancedMusicPlayerManager
 import io.github.aedev.flow.player.SleepTimerManager
+import io.github.aedev.flow.ui.components.musicplayer.common.ImmersiveArt
 import io.github.aedev.flow.ui.components.musicplayer.common.PlayerBackdropColors
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerProgressSlider
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerRowState
@@ -67,12 +67,15 @@ internal fun FullMusicPlayerContent(
     rowButtons: List<PlayerRowButton>,
     splitTransport: Boolean = false,
     lyricsOnCover: Boolean = false,
-    immersiveLook: ImmersiveArtworkLook = ImmersiveArtworkLook.FILL,
+    immersiveArt: ImmersiveArt = ImmersiveArt(),
     lyricLine: Boolean = false,
     coverTap: MusicCoverTap = MusicCoverTap.NOTHING,
     // The transport, seek bar, like and download and the action row draw with this scheme.
     controlScheme: ColorScheme = MaterialTheme.colorScheme,
     onLyricsShownChange: (Boolean) -> Unit = {},
+    // Whether a cover tap holds the player in Immersive; it is drawn by [backgroundStyle] already.
+    immersiveByTap: Boolean = false,
+    onImmersiveByTapChange: (Boolean) -> Unit = {},
     panelRequest: PlayerPanel? = null,
     onPanelRequestHandled: () -> Unit = {},
     viewModel: MusicPlayerViewModel = sharedMusicPlayerViewModel(),
@@ -205,7 +208,10 @@ internal fun FullMusicPlayerContent(
                 hiddenY = constraints.maxHeight.toFloat() + navBarPx,
             )
         LaunchedEffect(isPlayerSheetExpanded) {
-            if (!isPlayerSheetExpanded) showLyricsSheet = false
+            if (!isPlayerSheetExpanded) {
+                showLyricsSheet = false
+                onImmersiveByTapChange(false)
+            }
         }
         PlayerPanelRequestEffect(panelRequest, isPlayerSheetExpanded, onPanelRequestHandled) { panel ->
             val queue = panel == PlayerPanel.QUEUE
@@ -282,7 +288,14 @@ internal fun FullMusicPlayerContent(
                         viewModel = viewModel,
                         onDragPreviewChange = { artworkDragPreview = it },
                         onVideoShowingChange = { videoShowing = it },
-                        onTap = { coverFullscreen = true }.takeIf { coverTapOpensFullscreen(coverTap, videoShowing) },
+                        tapAction = coverTapAction(coverTap, videoShowing, immersiveBackground, immersiveByTap),
+                        onTapAction = { action ->
+                            when (action) {
+                                CoverTapAction.FULLSCREEN -> coverFullscreen = true
+                                CoverTapAction.IMMERSIVE_ON -> onImmersiveByTapChange(true)
+                                CoverTapAction.IMMERSIVE_OFF -> onImmersiveByTapChange(false)
+                            }
+                        },
                         modifier = modifier,
                     )
                 },
@@ -372,7 +385,7 @@ internal fun FullMusicPlayerContent(
             trackId = track.videoId,
             motionRunning = isPlayerSheetExpanded && uiState.isPlaybackActive && !showLyricsSheet && !playerCovered,
             dim = { lyricsDim.value },
-            immersiveLook = immersiveLook,
+            immersiveArt = immersiveArt,
         )
 
         val sideSwipes =
@@ -469,6 +482,10 @@ internal fun FullMusicPlayerContent(
             onLyricsSheetDismiss = { showLyricsSheet = false },
             coverFullscreen = coverFullscreen,
             onCoverDismiss = { coverFullscreen = false },
+            onOpenLyrics = {
+                coverFullscreen = false
+                openLyricsSheet()
+            },
         )
     }
 }

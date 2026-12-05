@@ -229,6 +229,7 @@ class PlayerPreferences(
         val LYRICS_IN_MINI_PLAYER = booleanPreferencesKey("lyrics_in_mini_player")
         val IMMERSIVE_LYRICS_ON_COVER = booleanPreferencesKey("immersive_lyrics_on_cover")
         val IMMERSIVE_ARTWORK_LOOK = stringPreferencesKey("immersive_artwork_look")
+        val IMMERSIVE_FULL_ARTWORK = booleanPreferencesKey("immersive_full_artwork")
         val MUSIC_PLAYER_LYRIC_LINE = booleanPreferencesKey("music_player_lyric_line")
         val MUSIC_COVER_TAP = stringPreferencesKey("music_cover_tap")
         val LYRICS_ON_DEMAND = booleanPreferencesKey("lyrics_on_demand")
@@ -5601,6 +5602,14 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { it[Keys.IMMERSIVE_ARTWORK_LOOK] = look.name }
     }
 
+    /** Whether Immersive Artwork drops its blurred copy, shade and fade, so the artwork shows in full behind the controls. */
+    val immersiveFullArtwork: Flow<Boolean> =
+        context.playerPreferencesDataStore.data.map { it[Keys.IMMERSIVE_FULL_ARTWORK] ?: false }
+
+    suspend fun setImmersiveFullArtwork(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { it[Keys.IMMERSIVE_FULL_ARTWORK] = enabled }
+    }
+
     /** Whether the full music player shows the line being sung under the title, as the lock screen does. */
     val musicPlayerLyricLine: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MUSIC_PLAYER_LYRIC_LINE] ?: false }
@@ -6412,9 +6421,13 @@ enum class MiniCoverTap {
     PLAY_PAUSE,
 }
 
-/** What a tap on the full music player's cover does: show it full screen with the lyric line, or nothing. Stored by name. */
+/**
+ * What a tap on the full music player's cover does: show the cover full screen with the lyric line, switch
+ * the player to Immersive Artwork until the next tap, or nothing. Stored by name.
+ */
 enum class MusicCoverTap {
     FULLSCREEN,
+    IMMERSIVE,
     NOTHING,
 }
 
