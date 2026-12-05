@@ -22,6 +22,7 @@ import io.github.aedev.flow.data.local.MiniCoverMotion
 import io.github.aedev.flow.data.local.MiniCoverShape
 import io.github.aedev.flow.data.local.MiniCoverTap
 import io.github.aedev.flow.data.local.MiniLongPress
+import io.github.aedev.flow.data.local.MusicButtonStyle
 import io.github.aedev.flow.data.local.MusicCoverTap
 import io.github.aedev.flow.data.local.MusicPlainControlColors
 import io.github.aedev.flow.data.local.MusicPlayerBackgroundStyle
@@ -60,8 +61,10 @@ class PlayerAppearanceViewModel
         val followLightTheme = preferences.musicPlayerFollowLightTheme.asState(false)
         val lyricsOnCover = preferences.immersiveLyricsOnCover.asState(false)
         val immersiveLook = preferences.immersiveArtworkLook.asState(ImmersiveArtworkLook.FILL)
+        val immersiveFullArtwork = preferences.immersiveFullArtwork.asState(false)
         val lyricLine = preferences.musicPlayerLyricLine.asState(false)
         val musicCoverTap = preferences.musicCoverTap.asState(MusicCoverTap.FULLSCREEN)
+        val musicButtonStyle = preferences.musicButtonStyle.asState(MusicButtonStyle.MODERN)
         val artworkControlColors = preferences.musicArtworkControlColors.asState(true)
         val animatedArtwork = preferences.animatedArtwork.asState(false)
         val animatedArtworkWifiOnly = preferences.animatedArtworkWifiOnly.asState(true)
@@ -134,9 +137,13 @@ class PlayerAppearanceViewModel
 
         fun setImmersiveLook(value: ImmersiveArtworkLook) = write { preferences.setImmersiveArtworkLook(value) }
 
+        fun setImmersiveFullArtwork(value: Boolean) = write { preferences.setImmersiveFullArtwork(value) }
+
         fun setLyricLine(value: Boolean) = write { preferences.setMusicPlayerLyricLine(value) }
 
         fun setMusicCoverTap(value: MusicCoverTap) = write { preferences.setMusicCoverTap(value) }
+
+        fun setMusicButtonStyle(value: MusicButtonStyle) = write { preferences.setMusicButtonStyle(value) }
 
         fun setArtworkControlColors(value: Boolean) = write { preferences.setMusicArtworkControlColors(value) }
 

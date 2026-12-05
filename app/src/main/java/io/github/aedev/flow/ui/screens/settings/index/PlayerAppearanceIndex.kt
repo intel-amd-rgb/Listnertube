@@ -86,13 +86,20 @@ internal object PlayerAppearanceIndex {
             R.string.player_appearance_lyrics_on_cover_title,
             R.string.player_appearance_lyrics_on_cover_subtitle,
             R.string.settings_section_music_player,
-            revealVia = musicBackground.key,
         )
     val immersiveLook =
         entry(
             "music_immersive_look",
             R.string.player_appearance_immersive_look_title,
             R.string.player_appearance_immersive_look_subtitle,
+            R.string.settings_section_music_player,
+            revealVia = musicBackground.key,
+        )
+    val immersiveFullArtwork =
+        entry(
+            "music_immersive_full_artwork",
+            R.string.player_appearance_full_artwork_title,
+            R.string.player_appearance_full_artwork_subtitle,
             R.string.settings_section_music_player,
             revealVia = musicBackground.key,
         )
@@ -157,12 +164,20 @@ internal object PlayerAppearanceIndex {
             section = R.string.settings_section_music_player,
             revealVia = artworkControlColors.key,
         )
+    val musicButtonStyle =
+        entry(
+            "music_button_style",
+            R.string.player_appearance_button_style_title,
+            R.string.player_appearance_button_style_subtitle,
+            R.string.settings_section_music_player,
+        )
     val splitTransport =
         entry(
             "music_split_transport",
             R.string.player_appearance_split_transport_title,
             R.string.player_appearance_split_transport_subtitle,
             R.string.settings_section_music_player,
+            revealVia = musicButtonStyle.key,
         )
     val playerButtons =
         entry(
@@ -411,6 +426,7 @@ internal object PlayerAppearanceIndex {
             followLightTheme,
             lyricsOnCover,
             immersiveLook,
+            immersiveFullArtwork,
             lyricLine,
             musicCoverTap,
             hideMusicArtwork,
@@ -420,6 +436,7 @@ internal object PlayerAppearanceIndex {
             animatedArtworkQuality,
             artworkControlColors,
             plainControlColors,
+            musicButtonStyle,
             splitTransport,
             playerButtons,
             miniCoverShape,
