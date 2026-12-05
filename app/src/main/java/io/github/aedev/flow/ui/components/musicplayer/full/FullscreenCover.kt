@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -45,6 +46,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -53,7 +55,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import coil3.compose.AsyncImage
 import io.github.aedev.flow.R
-import io.github.aedev.flow.data.local.MusicCoverTap
 import io.github.aedev.flow.data.local.MusicPlayerBackgroundStyle
 import io.github.aedev.flow.ui.components.musicplayer.common.PlayerBackdropColors
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerProgressSlider
@@ -75,12 +76,6 @@ internal fun coverControlsHideDelay(
     touching: Boolean,
 ): Long? = COVER_CONTROLS_HIDE_MS.takeIf { controlsShown && isPlaying && !touching }
 
-/** A tap on the cover opens it full screen only when that is the chosen action and no music video plays there. */
-internal fun coverTapOpensFullscreen(
-    tap: MusicCoverTap,
-    videoShowing: Boolean,
-): Boolean = tap == MusicCoverTap.FULLSCREEN && !videoShowing
-
 /** The full-screen cover closes when the player collapses, a music video starts or the app goes to picture-in-picture. */
 internal fun fullscreenCoverStays(
     expanded: Boolean,
@@ -90,8 +85,9 @@ internal fun fullscreenCoverStays(
 
 /**
  * The cover as large as the screen allows, over the player's blurred ground, with the line being
- * sung under it. A tap shows or hides the seek bar and transport, which hide by themselves after
- * a few seconds while music plays. Back, the arrow or a swipe down close it; a side swipe skips.
+ * sung under it. A tap on the line opens the lyrics; any other tap shows or hides the seek bar and
+ * transport, which hide by themselves after a few seconds while music plays. Back, the arrow or a
+ * swipe down close it; a side swipe skips.
  */
 @Composable
 internal fun FullscreenCover(
@@ -105,6 +101,7 @@ internal fun FullscreenCover(
     expanded: Boolean,
     videoShowing: Boolean,
     onDismiss: () -> Unit,
+    onOpenLyrics: () -> Unit,
 ) {
     val inPip = rememberIsInPipMode()
     val stays = fullscreenCoverStays(expanded, videoShowing, inPip)
@@ -195,7 +192,14 @@ internal fun FullscreenCover(
                     lyrics = shown,
                     isPlaying = uiState.isPlaying,
                     positionKey = positionKey,
-                    modifier = Modifier.padding(top = 16.dp),
+                    modifier =
+                        Modifier.padding(top = 16.dp).clickable(
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Button,
+                            onClickLabel = stringResource(R.string.lyrics),
+                            onClick = onOpenLyrics,
+                        ),
                 )
             }
             Box(modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)) {
